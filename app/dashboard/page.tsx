@@ -11,16 +11,7 @@ async function logout(){
     redirect("/login");
 }
 
-export default async function Dashboard() {
-    const cookieStore = await cookies();
-    const token = cookieStore.get("token");
-
-    if(!token) {
-        redirect("/login");
-    }
-
-    try {
-        jwt.verify(token.value, JWT_SECRET);
+export default function Dashboard() {
         return (
             <div style={{padding: "40px"}}>
                 <h1>Welcome to the Dashboard!</h1>
@@ -33,5 +24,4 @@ export default async function Dashboard() {
         );
     } catch (error) {
         redirect("/login");
-    }
 }
