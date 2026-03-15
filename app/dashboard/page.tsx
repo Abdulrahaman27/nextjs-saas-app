@@ -1,20 +1,27 @@
-"use client";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
+import { redirect } from "next/navigation";
 
-import { useRouter } from "next/navigation";
+const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
 
-export default function Dashboard() {
-  const router = useRouter();
+export default async function Dashboard() {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token");
 
-  const handleLogout = async () => {
-    await fetch("/api/logout", { method: "POST" });
-    router.push("/login");
-  };
+  if (!token) {
+    redirect("/login");
+  }
 
-  return (
-    <div style={{ padding: "40px" }}>
-      <h1>Welcome to the Dashboard!</h1>
-      <p>You are logged in!</p>
-      <button onClick={handleLogout}>Logout</button>
-    </div>
-  );
+  try {
+    const user = jwt.verify(token.value, JWT_SECRET);
+
+    return (
+      <div style={{ padding: "40px" }}>
+        <h1>Dashboard</h1>
+        <p>You are logged in 🎉</p>
+      </div>
+    );
+  } catch {
+    redirect("/login");
+  }
 }
