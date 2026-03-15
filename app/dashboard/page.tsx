@@ -5,9 +5,10 @@ import { redirect } from "next/navigation";
 const JWT_SECRET = process.env.JWT_SECRET || "supersecretkey";
 
 async function logout() {
-  await fetch("http://localhost:3000/api/logout", {
-    method: "POST",
-  });
+  "use server";
+
+  const cookieStore = await cookies();
+  cookieStore.delete("token");   // ✅ Proper way
 
   redirect("/login");
 }
